@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>NEON SHORE — Open World Sunset City</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,900;1,900&family=Orbitron:wght@600;800;900&family=Pacifico&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-FJlUSW6K.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BHxb9Cd1.css">
+  </head>
+  <body>
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Speed lines / damage vignette / flash overlays -->
+    <div id="fx-vignette"></div>
+    <div id="fx-speedlines"></div>
+    <div id="fx-flash"></div>
+
+    <!-- TITLE SCREEN (Live 3D Sunset Ocean Drive behind it) -->
+    <div id="title-screen" class="overlay-screen">
+      <div class="title-gradient-scrim"></div>
+      <div class="title-content">
+        <div class="title-badge">OPEN WORLD &bull; COASTAL EDITION</div>
+        <h1 class="game-logo">
+          <span class="logo-top">NEON</span>
+          <span class="logo-bottom">SHORE</span>
+        </h1>
+        <p class="title-sub">Drift the palms. Own the sunset. Rule the bay.</p>
+
+        <div class="char-select" role="group" aria-label="Choose Character">
+          <button class="char-card active" data-char="rico" type="button">
+            <span class="char-swatch rico"></span>
+            <span class="char-info">
+              <strong>RICO</strong>
+              <small>Retro Sunset Blazer</small>
+            </span>
+          </button>
+          <button class="char-card" data-char="maya" type="button">
+            <span class="char-swatch maya"></span>
+            <span class="char-info">
+              <strong>MAYA</strong>
+              <small>Coastal Street Runner</small>
+            </span>
+          </button>
+        </div>
+
+        <button id="btn-play" class="btn-play" type="button">PLAY</button>
+
+        <div class="title-quick-keys">
+          <span><kbd>WASD</kbd> Move / Drive</span>
+          <span><kbd>F</kbd> Enter / Exit Vehicle</span>
+          <span><kbd>SHIFT</kbd> Sprint / Nitro</span>
+          <span><kbd>SPACE</kbd> Jump / Drift</span>
+          <span><kbd>Q</kbd> Radio</span>
+          <span><kbd>T</kbd> Time</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- IN-GAME HUD -->
+    <div id="hud" class="hidden">
+      <!-- Top-Center Mission / Radio / Stunt Toast -->
+      <div id="top-center-stack">
+        <div id="radio-toast" class="hud-toast hidden">
+          <span class="radio-dot"></span>
+          <span id="radio-station-name">WAVE FM</span>
+          <small id="radio-station-sub">80s Synthwave</small>
+        </div>
+        <div id="mission-banner" class="hidden">
+          <div class="mission-kicker" id="mission-kicker">MISSION ACTIVE</div>
+          <div class="mission-title" id="mission-title">Ocean Run</div>
+          <div class="mission-meta">
+            <span id="mission-progress">0 / 10</span>
+            <span id="mission-timer">00:45</span>
+          </div>
+          <div class="mission-desc" id="mission-desc">Blast through every neon checkpoint on Ocean Drive!</div>
+        </div>
+        <div id="event-toast" class="hidden">
+          <div id="event-toast-title">INSANE STUNT!</div>
+          <div id="event-toast-sub">+$500 &bull; 38m AIR</div>
+        </div>
+      </div>
+
+      <!-- Top-Right Cash, Wanted Stars, Status Pills -->
+      <div id="top-right-hud">
+        <div class="hud-controls-row">
+          <button id="btn-time" class="pill-btn" title="Cycle Time of Day (T)">
+            <span id="time-label">SUNSET</span>
+          </button>
+          <button id="btn-weather" class="pill-btn" title="Toggle Rain (G)">
+            <span id="weather-label">CLEAR</span>
+          </button>
+          <button id="btn-map" class="pill-btn" title="Full Map (M)">MAP</button>
+          <button id="btn-mute" class="pill-btn" title="Mute Audio">SFX</button>
+          <button id="btn-pause" class="pill-btn" title="Pause (Esc)">&#10074;&#10074;</button>
+        </div>
+        <div id="cash-display">$002,500</div>
+        <div id="wanted-stars" aria-label="Wanted level">
+          <span class="star" data-idx="1">&#9733;</span>
+          <span class="star" data-idx="2">&#9733;</span>
+          <span class="star" data-idx="3">&#9733;</span>
+          <span class="star" data-idx="4">&#9733;</span>
+          <span class="star" data-idx="5">&#9733;</span>
+        </div>
+        <div id="heat-bar-wrap" class="hidden">
+          <span id="heat-status-label">EVADING</span>
+          <div id="heat-bar"><div id="heat-bar-fill"></div></div>
+        </div>
+        <div id="district-label">OCEAN DRIVE</div>
+      </div>
+
+      <!-- Bottom-Left Minimap + Health / Armor -->
+      <div id="bottom-left-hud">
+        <div id="minimap-frame">
+          <canvas id="minimap-canvas" width="220" height="220"></canvas>
+          <div id="minimap-north">N</div>
+        </div>
+        <div id="vitals-bars">
+          <div class="vital-row health">
+            <div class="vital-fill" id="health-fill" style="width: 100%"></div>
+          </div>
+          <div class="vital-row armor">
+            <div class="vital-fill" id="armor-fill" style="width: 100%"></div>
+          </div>
+          <div class="vital-row stamina" id="stamina-row">
+            <div class="vital-fill" id="stamina-fill" style="width: 100%"></div>
+          </div>
+        </div>
+        <div id="controls-hint-strip">[H] Controls &bull; [M] Map &bull; [V] Camera &bull; [R] Reset</div>
+      </div>
+
+      <!-- Bottom-Center Contextual Interaction Prompt -->
+      <div id="interact-prompt" class="hidden">
+        <kbd id="interact-key">F</kbd>
+        <span id="interact-text">Enter Sunset GT</span>
+      </div>
+
+      <!-- Center Crosshair (when on foot aiming/pulse shooting) -->
+      <div id="crosshair" class="hidden">
+        <span class="ch-dot"></span>
+      </div>
+
+      <!-- Bottom-Right Speedometer (Driving) OR Weapon/On-Foot Badge -->
+      <div id="bottom-right-hud">
+        <div id="onfoot-badge">
+          <div class="badge-title" id="player-name-hud">RICO</div>
+          <div class="badge-sub">PULSE BLASTER &bull; LMB</div>
+          <div class="badge-mini">PACKAGES: <span id="packages-count">0/12</span></div>
+        </div>
+
+        <div id="speedo-panel" class="hidden">
+          <div class="speedo-top">
+            <span id="vehicle-name">SUNSET GT</span>
+            <span id="radio-chip">WAVE FM</span>
+          </div>
+          <div class="speedo-main">
+            <span id="speed-value">000</span>
+            <div class="speed-side">
+              <span class="speed-unit">KM/H</span>
+              <span id="gear-value">N</span>
+            </div>
+          </div>
+          <div class="nitro-row">
+            <span class="nitro-label">NITRO</span>
+            <div class="nitro-track"><div id="nitro-fill" style="width: 100%"></div></div>
+          </div>
+          <div class="car-hp-row">
+            <span class="nitro-label">CHASSIS</span>
+            <div class="nitro-track hp"><div id="car-hp-fill" style="width: 100%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Overlay (toggle with H) -->
+    <div id="controls-panel" class="modal-card hidden">
+      <div class="modal-header">
+        <h2>CONTROLS</h2>
+        <button id="btn-close-controls" class="pill-btn">CLOSE</button>
+      </div>
+      <div class="controls-grid">
+        <div><kbd>W A S D</kbd> Move / Drive / Steer</div>
+        <div><kbd>Mouse Drag</kbd> / Click to Look Around</div>
+        <div><kbd>F</kbd> Enter / Exit Vehicle &amp; Boat</div>
+        <div><kbd>SPACE</kbd> Jump / Handbrake Drift</div>
+        <div><kbd>SHIFT</kbd> Sprint / Nitro Boost</div>
+        <div><kbd>LMB</kbd> Fire Pulse Blaster (On Foot)</div>
+        <div><kbd>E</kbd> Start Mission at Beacon</div>
+        <div><kbd>Q</kbd> Switch Radio Station (4 Channels)</div>
+        <div><kbd>V</kbd> Cycle Camera Angle</div>
+        <div><kbd>T</kbd> Cycle Time (Dawn / Sunset / Night)</div>
+        <div><kbd>G</kbd> Toggle Tropical Rain</div>
+        <div><kbd>M</kbd> Full City Map &amp; Legend</div>
+        <div><kbd>R</kbd> Unflip / Respawn Nearby Road</div>
+        <div><kbd>ESC</kbd> Pause / Release Mouse</div>
+      </div>
+    </div>
+
+    <!-- Full City Map Overlay (M) -->
+    <div id="map-overlay" class="modal-card hidden">
+      <div class="modal-header">
+        <h2>NEON SHORE &bull; CITY MAP</h2>
+        <button id="btn-close-map" class="pill-btn">CLOSE</button>
+      </div>
+      <canvas id="fullmap-canvas" width="680" height="440"></canvas>
+      <div class="map-legend">
+        <span><i class="dot player"></i> You</span>
+        <span><i class="dot mission"></i> Mission</span>
+        <span><i class="dot garage"></i> Neon Garage (Repair + Clear Heat)</span>
+        <span><i class="dot boat"></i> Speedboat</span>
+        <span><i class="dot ramp"></i> Stunt Jump</span>
+        <span><i class="dot cop"></i> Police</span>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="pause-screen" class="overlay-screen hidden">
+      <div class="modal-card pause-card">
+        <h2 class="pause-title">PAUSED</h2>
+        <div class="pause-stats">
+          <div>Cash <strong id="pause-cash">$0</strong></div>
+          <div>Packages <strong id="pause-packages">0/12</strong></div>
+          <div>Missions Won <strong id="pause-missions">0</strong></div>
+          <div>Best Stunt <strong id="pause-stunt">0m</strong></div>
+        </div>
+        <div class="pause-actions">
+          <button id="btn-resume" class="btn-play small">RESUME</button>
+          <button id="btn-respawn-safe" class="pill-btn big">RESPAWN AT BEACH</button>
+          <button id="btn-restart" class="pill-btn big">NEW SESSION</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wasted Overlay -->
+    <div id="wasted-screen" class="overlay-screen hidden">
+      <div class="wasted-band">
+        <h2 id="wasted-title">WASTED</h2>
+        <p id="wasted-sub">Ocean Medical Plaza &bull; -$250 Hospital Fee</p>
+      </div>
+    </div>
+
+  </body>
+</html>
